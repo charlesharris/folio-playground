@@ -1,0 +1,61 @@
+<% content_for :title, @invoice.number %>
+
+<h1><%= @invoice.number %> <%= status_badge @invoice.status %></h1>
+<p>
+  <%= link_to @invoice.hotel.name, @invoice.hotel %> ← <%= link_to @invoice.supplier.name, @invoice.supplier %>
+</p>
+<p>Issued <%= @invoice.issue_date %> · Due <%= @invoice.due_date %> · Currency <%= @invoice.currency %></p>
+
+<div class="summary">
+  <div class="card"><div class="label">Subtotal</div><div class="value"><%= money @invoice.subtotal_cents, @invoice.currency %></div></div>
+  <div class="card"><div class="label">Tax</div><div class="value"><%= money @invoice.tax_cents, @invoice.currency %></div></div>
+  <div class="card"><div class="label">Total</div><div class="value"><%= money @invoice.total_cents, @invoice.currency %></div></div>
+  <div class="card"><div class="label">Paid</div><div class="value"><%= money @invoice.amount_paid_cents, @invoice.currency %></div></div>
+  <div class="card"><div class="label">Balance</div><div class="value"><%= money @invoice.balance_cents, @invoice.currency %></div></div>
+</div>
+
+<p>
+  <%= link_to "Edit", edit_invoice_path(@invoice), class: "button secondary" %>
+  <%= link_to "+ Record payment", new_invoice_payment_path(@invoice), class: "button" %>
+  <%= button_to "Delete", @invoice, method: :delete, class: "button danger", form: { data: { turbo_confirm: "Delete this invoice?" } } %>
+</p>
+
+<h2>Line items</h2>
+<table>
+  <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Tax</th><th>Amount</th></tr></thead>
+  <tbody>
+    <% @line_items.each do |li| %>
+      <tr>
+        <td><%= li.description %></td>
+        <td><%= li.quantity.to_s.sub(/\.?0+$/, "") %></td>
+        <td><%= money li.unit_price_cents, @invoice.currency %></td>
+        <td><%= (li.tax_rate_bps / 100.0).round(2) %>%</td>
+        <td><%= money li.amount_cents, @invoice.currency %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h2>Payments</h2>
+<% if @payments.any? %>
+  <table>
+    <thead><tr><th>Paid at</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead>
+    <tbody>
+      <% @payments.each do |p| %>
+        <tr>
+          <td><%= p.paid_at.to_date %></td>
+          <td><%= p.payment_method %></td>
+          <td><%= p.reference %></td>
+          <td><%= money p.amount_cents, @invoice.currency %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No payments yet.</p>
+<% end %>
+
+<% if @invoice.notes.present? %>
+  <h3>Notes</h3>
+  <p><%= simple_format @invoice.notes %></p>
+<% end %>

@@ -1,0 +1,16 @@
+<%= form_with model: hotel do |f| %>
+  <% if hotel.errors.any? %>
+    <div class="errors">
+      <strong>Couldn't save:</strong>
+      <ul><% hotel.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="field"><%= f.label :name %><%= f.text_field :name %></div>
+  <div class="field"><%= f.label :code %><%= f.text_field :code, placeholder: "e.g. GMR-NYC" %></div>
+  <div class="field"><%= f.label :city %><%= f.text_field :city %></div>
+  <div class="field"><%= f.label :country %><%= f.text_field :country %></div>
+  <div class="field"><%= f.label :timezone %><%= f.text_field :timezone %></div>
+
+  <p><%= f.submit %></p>
+<% end %>

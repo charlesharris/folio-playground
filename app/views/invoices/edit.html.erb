@@ -1,0 +1,3 @@
+<% content_for :title, "Edit #{@invoice.number}" %>
+<h1>Edit invoice <%= @invoice.number %></h1>
+<%= render "form", invoice: @invoice, form_url: invoice_path(@invoice) %>

@@ -1,0 +1,23 @@
+<% content_for :title, "Record payment" %>
+
+<h1>Record payment</h1>
+<p>For invoice <%= link_to @invoice.number, @invoice %> · Balance <%= money @invoice.balance_cents, @invoice.currency %></p>
+
+<%= form_with model: @payment, url: invoice_payments_path(@invoice) do |f| %>
+  <% if @payment.errors.any? %>
+    <div class="errors">
+      <strong>Couldn't save:</strong>
+      <ul><% @payment.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="field"><%= f.label :amount_cents, "Amount (cents)" %><%= f.number_field :amount_cents %></div>
+  <div class="field"><%= f.label :paid_at %><%= f.datetime_local_field :paid_at %></div>
+  <div class="field">
+    <%= f.label :payment_method %>
+    <%= f.select :payment_method, Payment::PAYMENT_METHODS %>
+  </div>
+  <div class="field"><%= f.label :reference %><%= f.text_field :reference %></div>
+
+  <p><%= f.submit %></p>
+<% end %>

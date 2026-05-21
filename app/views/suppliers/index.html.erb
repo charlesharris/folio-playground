@@ -1,0 +1,27 @@
+<% content_for :title, "Suppliers" %>
+
+<h1>Suppliers</h1>
+
+<p>
+  <%= link_to "+ New supplier", new_supplier_path, class: "button" %>
+  <% Supplier::CATEGORIES.each do |cat| %>
+    <%= link_to cat.titleize, suppliers_path(category: cat), class: "button secondary" %>
+  <% end %>
+  <%= link_to "All", suppliers_path, class: "button secondary" %>
+</p>
+
+<table>
+  <thead><tr><th>Name</th><th>Tax ID</th><th>Category</th><th>Email</th><th>Active</th><th>Invoices</th></tr></thead>
+  <tbody>
+    <% @suppliers.each do |supplier| %>
+      <tr>
+        <td><%= link_to supplier.name, supplier %></td>
+        <td><%= supplier.tax_id %></td>
+        <td><%= supplier.category&.titleize %></td>
+        <td><%= supplier.email %></td>
+        <td><%= supplier.active? ? "yes" : "no" %></td>
+        <td><%= supplier.invoices.count %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

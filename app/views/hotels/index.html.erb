@@ -1,0 +1,27 @@
+<% content_for :title, "Hotels" %>
+
+<h1>Hotels</h1>
+<p><%= link_to "+ New hotel", new_hotel_path, class: "button" %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Name</th>
+      <th>City</th>
+      <th>Country</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @hotels.each do |hotel| %>
+      <tr>
+        <td><code><%= hotel.code %></code></td>
+        <td><%= link_to hotel.name, hotel %></td>
+        <td><%= hotel.city %></td>
+        <td><%= hotel.country %></td>
+        <td><%= link_to "Invoices", hotel_invoices_path(hotel) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

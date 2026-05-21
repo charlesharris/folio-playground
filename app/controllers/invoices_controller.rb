@@ -1,0 +1,68 @@
+class InvoicesController < ApplicationController
+  before_action :set_invoice, only: %i[show edit update destroy]
+  before_action :set_hotel, only: %i[new create index]
+
+  def index
+    scope = @hotel ? @hotel.invoices : Invoice.all
+    @invoices = scope.recent.includes(:hotel, :supplier)
+    @invoices = @invoices.where(status: params[:status]) if params[:status].present?
+  end
+
+  def overdue
+    MarkInvoicesOverdueJob.perform_later if params[:run_job] == "1"
+    @invoices = Invoice.overdue.includes(:hotel, :supplier).recent
+    render :index
+  end
+
+  def show
+    @line_items = @invoice.line_items.order(:id)
+    @payments = @invoice.payments.order(paid_at: :desc)
+  end
+
+  def new
+    @invoice = @hotel.invoices.build(currency: "USD", issue_date: Date.current, due_date: 30.days.from_now.to_date)
+    @invoice.line_items.build
+  end
+
+  def create
+    @invoice = @hotel.invoices.build(invoice_params)
+    if @invoice.save
+      redirect_to @invoice, notice: "Invoice created."
+    else
+      @invoice.line_items.build if @invoice.line_items.empty?
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit; end
+
+  def update
+    if @invoice.update(invoice_params)
+      redirect_to @invoice, notice: "Invoice updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @invoice.destroy
+    redirect_to invoices_path, notice: "Invoice deleted."
+  end
+
+  private
+
+  def set_invoice
+    @invoice = Invoice.includes(:hotel, :supplier, :line_items, :payments).find(params[:id])
+  end
+
+  def set_hotel
+    @hotel = Hotel.find(params[:hotel_id]) if params[:hotel_id]
+  end
+
+  def invoice_params
+    params.expect(invoice: [
+      :supplier_id, :number, :status, :currency, :issue_date, :due_date, :notes,
+      { line_items_attributes: [[:id, :description, :quantity, :unit_price_cents, :tax_rate_bps, :_destroy]] }
+    ])
+  end
+end

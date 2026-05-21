@@ -1,0 +1,19 @@
+<%= form_with model: supplier do |f| %>
+  <% if supplier.errors.any? %>
+    <div class="errors">
+      <strong>Couldn't save:</strong>
+      <ul><% supplier.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="field"><%= f.label :name %><%= f.text_field :name %></div>
+  <div class="field"><%= f.label :tax_id %><%= f.text_field :tax_id %></div>
+  <div class="field"><%= f.label :email %><%= f.email_field :email %></div>
+  <div class="field">
+    <%= f.label :category %>
+    <%= f.select :category, Supplier::CATEGORIES.map { |c| [c.titleize, c] }, include_blank: true %>
+  </div>
+  <div class="field"><%= f.label :active %><%= f.check_box :active %></div>
+
+  <p><%= f.submit %></p>
+<% end %>

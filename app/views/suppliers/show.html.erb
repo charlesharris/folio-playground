@@ -1,0 +1,35 @@
+<% content_for :title, @supplier.name %>
+
+<h1><%= @supplier.name %></h1>
+<p>
+  Category: <%= @supplier.category&.titleize || "—" %> ·
+  Tax ID: <%= @supplier.tax_id || "—" %> ·
+  Email: <%= @supplier.email || "—" %> ·
+  <%= @supplier.active? ? "active" : "inactive" %>
+</p>
+
+<p>
+  <%= link_to "Edit", edit_supplier_path(@supplier), class: "button secondary" %>
+  <%= button_to "Delete", @supplier, method: :delete, class: "button danger", form: { data: { turbo_confirm: "Delete this supplier?" } } %>
+</p>
+
+<h2>Recent invoices</h2>
+<% if @invoices.any? %>
+  <table>
+    <thead><tr><th>Number</th><th>Hotel</th><th>Issued</th><th>Due</th><th>Status</th><th>Total</th></tr></thead>
+    <tbody>
+      <% @invoices.each do |inv| %>
+        <tr>
+          <td><%= link_to inv.number, inv %></td>
+          <td><%= inv.hotel.name %></td>
+          <td><%= inv.issue_date %></td>
+          <td><%= inv.due_date %></td>
+          <td><%= status_badge inv.status %></td>
+          <td><%= money inv.total_cents, inv.currency %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No invoices yet.</p>
+<% end %>

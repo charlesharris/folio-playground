@@ -1,0 +1,3 @@
+<% content_for :title, "New invoice" %>
+<h1>New invoice for <%= @hotel.name %></h1>
+<%= render "form", invoice: @invoice, form_url: hotel_invoices_path(@hotel) %>

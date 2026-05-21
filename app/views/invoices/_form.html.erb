@@ -1,0 +1,45 @@
+<%= form_with model: invoice, url: form_url do |f| %>
+  <% if invoice.errors.any? %>
+    <div class="errors">
+      <strong>Couldn't save:</strong>
+      <ul><% invoice.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :supplier_id, "Supplier" %>
+    <%= f.collection_select :supplier_id, Supplier.active.order(:name), :id, :name, include_blank: true %>
+  </div>
+  <div class="field"><%= f.label :number %><%= f.text_field :number %></div>
+  <div class="field">
+    <%= f.label :status %>
+    <%= f.select :status, Invoice::STATUSES %>
+  </div>
+  <div class="field"><%= f.label :currency %><%= f.text_field :currency, maxlength: 3 %></div>
+  <div class="field"><%= f.label :issue_date %><%= f.date_field :issue_date %></div>
+  <div class="field"><%= f.label :due_date %><%= f.date_field :due_date %></div>
+  <div class="field"><%= f.label :notes %><%= f.text_area :notes, rows: 3 %></div>
+
+  <h3>Line items</h3>
+  <table>
+    <thead><tr><th>Description</th><th>Quantity</th><th>Unit (cents)</th><th>Tax (bps)</th><th></th></tr></thead>
+    <tbody>
+      <%= f.fields_for :line_items do |lf| %>
+        <tr>
+          <td><%= lf.text_field :description %></td>
+          <td><%= lf.number_field :quantity, step: "0.001" %></td>
+          <td><%= lf.number_field :unit_price_cents %></td>
+          <td><%= lf.number_field :tax_rate_bps %></td>
+          <td>
+            <% unless lf.object.new_record? %>
+              <%= lf.check_box :_destroy %> remove
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p style="color:#6b7280;font-size:13px;">Tax rate is basis points: 1000 bps = 10%.</p>
+
+  <p><%= f.submit %></p>
+<% end %>

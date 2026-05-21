@@ -1,0 +1,30 @@
+<% content_for :title, "Invoices" %>
+
+<h1>Invoices</h1>
+
+<p>
+  <% Invoice::STATUSES.each do |s| %>
+    <%= link_to s.titleize, invoices_path(status: s), class: "button secondary" %>
+  <% end %>
+  <%= link_to "All", invoices_path, class: "button secondary" %>
+  <%= link_to "Overdue", overdue_invoices_path, class: "button" %>
+  <%= button_to "Run overdue job", overdue_invoices_path(run_job: 1), method: :get, class: "button danger" %>
+</p>
+
+<table>
+  <thead><tr><th>Number</th><th>Hotel</th><th>Supplier</th><th>Issued</th><th>Due</th><th>Status</th><th>Total</th><th>Balance</th></tr></thead>
+  <tbody>
+    <% @invoices.each do |inv| %>
+      <tr>
+        <td><%= link_to inv.number, inv %></td>
+        <td><%= inv.hotel.name %></td>
+        <td><%= inv.supplier.name %></td>
+        <td><%= inv.issue_date %></td>
+        <td><%= inv.due_date %></td>
+        <td><%= status_badge inv.status %></td>
+        <td><%= money inv.total_cents, inv.currency %></td>
+        <td><%= money inv.balance_cents, inv.currency %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

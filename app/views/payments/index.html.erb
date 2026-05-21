@@ -1,0 +1,19 @@
+<% content_for :title, "Payments — #{@invoice.number}" %>
+
+<h1>Payments for <%= link_to @invoice.number, @invoice %></h1>
+
+<table>
+  <thead><tr><th>Paid at</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead>
+  <tbody>
+    <% @payments.each do |p| %>
+      <tr>
+        <td><%= p.paid_at.to_date %></td>
+        <td><%= p.payment_method %></td>
+        <td><%= p.reference %></td>
+        <td><%= money p.amount_cents, @invoice.currency %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p><%= link_to "+ New payment", new_invoice_payment_path(@invoice), class: "button" %></p>
