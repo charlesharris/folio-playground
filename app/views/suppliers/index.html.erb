@@ -5,7 +5,7 @@
 <p>
   <%= link_to "+ New supplier", new_supplier_path, class: "button" %>
   <% Supplier::CATEGORIES.each do |cat| %>
-    <%= link_to cat.titleize, suppliers_path(category: cat), class: "button secondary" %>
+    <%= link_to "#{cat.titleize} (#{@category_counts[cat] || 0})", suppliers_path(category: cat), class: "button secondary" %>
   <% end %>
   <%= link_to "All", suppliers_path, class: "button secondary" %>
 </p>

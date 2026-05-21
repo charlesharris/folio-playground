@@ -11,7 +11,12 @@ class Hotel < ApplicationRecord
   scope :by_name, -> { order(:name) }
 
   def outstanding_balance_cents
-    invoices.unpaid.sum("total_cents - COALESCE((SELECT SUM(amount_cents) FROM payments WHERE payments.invoice_id = invoices.id), 0)")
+    total = 0
+    invoices.unpaid.each do |invoice|
+      paid = invoice.payments.sum(:amount_cents)
+      total += invoice.total_cents - paid
+    end
+    total
   end
 
   private

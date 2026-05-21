@@ -11,4 +11,13 @@ class Supplier < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :in_category, ->(cat) { where(category: cat) }
+
+  def self.category_counts
+    result = {}
+    all.each do |supplier|
+      result[supplier.category] ||= 0
+      result[supplier.category] += 1
+    end
+    result
+  end
 end

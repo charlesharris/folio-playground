@@ -6,7 +6,7 @@ class HotelsController < ApplicationController
   end
 
   def show
-    @recent_invoices = @hotel.invoices.recent.includes(:supplier).limit(10)
+    @recent_invoices = @hotel.invoices.recent.limit(10)
     @outstanding_cents = @hotel.outstanding_balance_cents.to_i
   end
 

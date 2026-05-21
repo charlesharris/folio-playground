@@ -2,6 +2,12 @@
 
 <h1>Invoices</h1>
 
+<div class="summary">
+  <% Invoice::STATUSES.each do |s| %>
+    <div class="card"><div class="label"><%= s.titleize %></div><div class="value"><%= money(@status_totals[s] || 0) %></div></div>
+  <% end %>
+</div>
+
 <p>
   <% Invoice::STATUSES.each do |s| %>
     <%= link_to s.titleize, invoices_path(status: s), class: "button secondary" %>

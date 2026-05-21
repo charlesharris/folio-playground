@@ -3,8 +3,12 @@ class MarkInvoicesOverdueJob < ApplicationJob
 
   def perform
     scope = Invoice.where(status: %w[sent draft]).where("due_date < ?", Date.current)
-    updated = scope.update_all(status: "overdue", updated_at: Time.current)
-    Rails.logger.info "[MarkInvoicesOverdueJob] flipped #{updated} invoices to overdue"
-    updated
+    count = 0
+    scope.each do |invoice|
+      invoice.update!(status: "overdue")
+      count += 1
+    end
+    Rails.logger.info "[MarkInvoicesOverdueJob] flipped #{count} invoices to overdue"
+    count
   end
 end

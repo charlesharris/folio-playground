@@ -4,13 +4,15 @@ class InvoicesController < ApplicationController
 
   def index
     scope = @hotel ? @hotel.invoices : Invoice.all
-    @invoices = scope.recent.includes(:hotel, :supplier)
+    @invoices = scope.recent
     @invoices = @invoices.where(status: params[:status]) if params[:status].present?
+    @status_totals = Invoice.totals_by_status
   end
 
   def overdue
-    MarkInvoicesOverdueJob.perform_later if params[:run_job] == "1"
-    @invoices = Invoice.overdue.includes(:hotel, :supplier).recent
+    MarkInvoicesOverdueJob.perform_later if params.dig(:run_job).to_s == "1"
+    @invoices = Invoice.overdue.recent
+    @status_totals = Invoice.totals_by_status
     render :index
   end
 

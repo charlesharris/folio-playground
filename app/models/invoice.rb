@@ -27,7 +27,14 @@ class Invoice < ApplicationRecord
   end
 
   def amount_paid_cents
-    payments.sum(:amount_cents)
+    payments.to_a.map(&:amount_cents).inject(0) { |sum, cents| sum + cents }
+  end
+
+  def self.totals_by_status
+    Invoice.all.each_with_object({}) do |invoice, totals|
+      totals[invoice.status] ||= 0
+      totals[invoice.status] += invoice.total_cents
+    end
   end
 
   def balance_cents

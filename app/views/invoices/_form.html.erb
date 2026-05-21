@@ -8,7 +8,8 @@
 
   <div class="field">
     <%= f.label :supplier_id, "Supplier" %>
-    <%= f.collection_select :supplier_id, Supplier.active.order(:name), :id, :name, include_blank: true %>
+    <% supplier_options = Supplier.active.order(:name).to_a.map { |s| [s.name, s.id] } %>
+    <%= f.select :supplier_id, supplier_options, include_blank: true %>
   </div>
   <div class="field"><%= f.label :number %><%= f.text_field :number %></div>
   <div class="field">
