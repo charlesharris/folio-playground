@@ -21,7 +21,10 @@ suppliers = [
   { name: "BrightFix Maintenance", tax_id: "TX-1003", email: "invoices@brightfix.example", category: "maintenance" },
   { name: "Metro Utilities",       tax_id: "TX-1004", email: "ar@metroutil.example",       category: "utilities" },
   { name: "Sparkle Laundry",       tax_id: "TX-1005", email: "ap@sparkle.example",          category: "laundry" },
-  { name: "Bliss Amenities",       tax_id: "TX-1006", email: "billing@blissamen.example",   category: "amenities", active: false }
+  { name: "Bliss Amenities",       tax_id: "TX-1006", email: "billing@blissamen.example",   category: "amenities", active: false },
+  { name: "Psych Beverages",       tax_id: "TX-1007", email: "shawn@psych.example",   category: "food_beverage" },
+  { name: "Psych Amenities",       tax_id: "TX-1008", email: "gus@psych.example",   category: "amenities" },
+  { name: "Psych Laundry",         tax_id: "TX-1009", email: "henry@psych.example",   category: "laundry" }
 ].map { |attrs| Supplier.create!(attrs) }
 
 CATALOG = {

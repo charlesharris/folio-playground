@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_21_120005) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_21_200957) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_120005) do
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_suppliers_on_category"
     t.index ["tax_id"], name: "index_suppliers_on_tax_id", unique: true, where: "(tax_id IS NOT NULL)"
+    t.check_constraint "category IS NOT NULL", name: "suppliers_category_not_null"
   end
 
   add_foreign_key "invoices", "hotels"

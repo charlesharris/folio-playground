@@ -7,7 +7,10 @@ class Payment < ApplicationRecord
   validates :payment_method, inclusion: { in: PAYMENT_METHODS }
   validates :paid_at, presence: true
 
-  after_save :settle_invoice_if_fully_paid
+  # after_save :settle_invoice_if_fully_paid
+  # use after_commit to ensure transactions are closed before
+  #  updating the invoice
+  after_commit :settle_invoice_if_fully_paid
 
   private
 

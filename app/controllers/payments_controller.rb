@@ -1,4 +1,6 @@
 class PaymentsController < ApplicationController
+  DEFAULT_PAYMENT_METHOD = "ach".freeze
+
   before_action :set_invoice
 
   def index
@@ -9,7 +11,7 @@ class PaymentsController < ApplicationController
     @payment = @invoice.payments.build(
       amount_cents: @invoice.balance_cents,
       paid_at: Time.current,
-      payment_method: "ach"
+      payment_method: DEFAULT_PAYMENT_METHOD
     )
   end
 

@@ -1,4 +1,6 @@
 class InvoicesController < ApplicationController
+  DEFAULT_CURRENCY = "USD".freeze
+
   before_action :set_invoice, only: %i[show edit update destroy]
   before_action :set_hotel, only: %i[new create index]
 
@@ -10,7 +12,7 @@ class InvoicesController < ApplicationController
   end
 
   def overdue
-    MarkInvoicesOverdueJob.perform_later if params.dig(:run_job).to_s == "1"
+    MarkInvoicesOverdueJob.perform_later if params.dig(:run_job).truthy?
     @invoices = Invoice.overdue.recent
     @status_totals = Invoice.totals_by_status
     render :index
@@ -22,7 +24,7 @@ class InvoicesController < ApplicationController
   end
 
   def new
-    @invoice = @hotel.invoices.build(currency: "USD", issue_date: Date.current, due_date: 30.days.from_now.to_date)
+    @invoice = @hotel.invoices.build(currency: "USD", issue_date: Date.current, due_date: default_due_date)
     @invoice.line_items.build
   end
 
@@ -52,6 +54,10 @@ class InvoicesController < ApplicationController
   end
 
   private
+
+  def default_due_date
+    30.days.from_now.to_date
+  end
 
   def set_invoice
     @invoice = Invoice.includes(:hotel, :supplier, :line_items, :payments).find(params[:id])

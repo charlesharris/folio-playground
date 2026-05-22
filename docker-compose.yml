@@ -38,6 +38,7 @@ services:
       DATABASE_HOST: postgres
       DATABASE_USER: folio
       DATABASE_PASSWORD: folio
+      DATABASE_URL: postgres://folio:folio@postgres:5432/folio_practice_development
       REDIS_URL: redis://redis:6379/0
       RAILS_ENV: development
     volumes:
