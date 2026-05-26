@@ -2,11 +2,6 @@ class SuppliersController < ApplicationController
   before_action :set_supplier, only: %i[show edit update destroy]
 
   def index
-#    @suppliers = Supplier.all.to_a.sort_by(&:name)
-#    if params[:category].present?
-#      @suppliers = @suppliers.select { |s| s.category == params[:category] }
-#    end
-#    @category_counts = Supplier.category_counts
     if params[:category].present?
       @suppliers = Supplier.in_category(params[:category]).order(:name)
     else

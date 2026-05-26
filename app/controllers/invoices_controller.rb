@@ -7,14 +7,20 @@ class InvoicesController < ApplicationController
   def index
     scope = @hotel ? @hotel.invoices : Invoice.all
     @invoices = scope.recent
-    @invoices = @invoices.where(status: params[:status]) if params[:status].present?
+    if params[:status].present?
+      @invoices = @invoices.where(status: params[:status])
+    end
     @status_totals = Invoice.totals_by_status
   end
 
   def overdue
-    MarkInvoicesOverdueJob.perform_later if params.dig(:run_job).truthy?
+    if params.dig(:run_job).to_s == "1"
+      MarkInvoicesOverdueJob.perform_later
+    end
+
     @invoices = Invoice.overdue.recent
     @status_totals = Invoice.totals_by_status
+
     render :index
   end
 
@@ -24,7 +30,12 @@ class InvoicesController < ApplicationController
   end
 
   def new
-    @invoice = @hotel.invoices.build(currency: "USD", issue_date: Date.current, due_date: default_due_date)
+    @invoice = @hotel.invoices.build(
+      currency: DEFAULT_CURRENCY,
+      issue_date: Date.current,
+      due_date: default_due_date
+    )
+
     @invoice.line_items.build
   end
 
