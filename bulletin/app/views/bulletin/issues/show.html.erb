@@ -1,0 +1,61 @@
+<p><%= link_to "← All issues", issues_path %></p>
+
+<div class="summary">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+    <div>
+      <span class="badge <%= @issue.kind %>"><%= @issue.kind.humanize %></span>
+      <h2 style="margin:8px 0;"><%= @issue.label %></h2>
+    </div>
+    <div class="actions">
+      <% if @issue.active? %>
+        <%= button_to "Resolve", resolve_issue_path(@issue), method: :patch %>
+        <%= button_to "Mute", mute_issue_path(@issue), method: :patch %>
+      <% else %>
+        <%= button_to "Reopen", reopen_issue_path(@issue), method: :patch %>
+      <% end %>
+    </div>
+  </div>
+
+  <dl>
+    <dt>Status</dt><dd><span class="status <%= @issue.status %>"><%= @issue.status %></span></dd>
+    <dt>Endpoint</dt><dd><code><%= @issue.endpoint %></code></dd>
+    <dt>Occurrences</dt><dd><%= @issue.occurrence_count %></dd>
+    <dt>First seen</dt><dd><%= @issue.first_seen_at&.strftime("%b %-d, %Y %H:%M") %></dd>
+    <dt>Last seen</dt><dd><%= @issue.last_seen_at&.strftime("%b %-d, %Y %H:%M") %></dd>
+  </dl>
+
+  <% if @issue.advice.present? %>
+    <h3>Suggested fix</h3>
+    <pre><%= @issue.advice %></pre>
+  <% end %>
+</div>
+
+<h3>Recent occurrences <span class="muted">(<%= @occurrences.size %>)</span></h3>
+<% if @occurrences.any? %>
+  <table>
+    <thead>
+      <tr><th>When</th><th>Endpoint</th><th>Path</th><th>Stack</th></tr>
+    </thead>
+    <tbody>
+      <% @occurrences.each do |occ| %>
+        <tr>
+          <td class="muted"><%= occ.created_at&.strftime("%b %-d, %H:%M:%S") %></td>
+          <td><code><%= occ.endpoint %></code></td>
+          <td class="muted"><%= occ.path %></td>
+          <td>
+            <% if occ.backtrace.present? %>
+              <details>
+                <summary class="muted">stack (<%= occ.backtrace.size %>)</summary>
+                <pre><%= occ.backtrace.join("\n") %></pre>
+              </details>
+            <% else %>
+              <span class="muted">—</span>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <div class="empty">No occurrences retained.</div>
+<% end %>

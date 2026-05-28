@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   mount Sidekiq::Web => "/sidekiq"
+  mount Bulletin::Engine => "/bulletin" if defined?(Bulletin::Engine)
 
   resources :hotels do
     resources :invoices, only: %i[index new create]

@@ -50,6 +50,9 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+  gem "bullet"
+  # Mountable UI that persists/triages Bullet's warnings (local path gem).
+  gem "bulletin", path: "bulletin"
 end
 
 group :test do

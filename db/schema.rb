@@ -10,9 +10,41 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_21_200957) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_27_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "bulletin_issues", force: :cascade do |t|
+    t.string "action"
+    t.text "advice"
+    t.text "associations"
+    t.string "base_class"
+    t.string "controller"
+    t.datetime "created_at", null: false
+    t.string "fingerprint", null: false
+    t.datetime "first_seen_at"
+    t.string "kind"
+    t.datetime "last_seen_at"
+    t.datetime "muted_until"
+    t.integer "occurrence_count", default: 0, null: false
+    t.datetime "resolved_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_bulletin_issues_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_bulletin_issues_on_last_seen_at"
+    t.index ["status"], name: "index_bulletin_issues_on_status"
+  end
+
+  create_table "bulletin_occurrences", force: :cascade do |t|
+    t.string "action"
+    t.text "backtrace"
+    t.bigint "bulletin_issue_id", null: false
+    t.string "controller"
+    t.datetime "created_at", null: false
+    t.string "path"
+    t.string "request_id"
+    t.index ["bulletin_issue_id", "created_at"], name: "index_bulletin_occurrences_on_bulletin_issue_id_and_created_at"
+  end
 
   create_table "hotels", force: :cascade do |t|
     t.string "city"
@@ -83,6 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_200957) do
     t.check_constraint "category IS NOT NULL", name: "suppliers_category_not_null"
   end
 
+  add_foreign_key "bulletin_occurrences", "bulletin_issues"
   add_foreign_key "invoices", "hotels"
   add_foreign_key "invoices", "suppliers"
   add_foreign_key "line_items", "invoices"
